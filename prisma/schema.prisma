@@ -1,0 +1,55 @@
+generator client {
+  provider = "prisma-client-js"
+  output = "../node_modules/.prisma/client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Gym {
+  id               String   @id @default(cuid())
+  googlePlaceId    String   @unique
+  name             String
+  slug             String   @unique
+  address          String
+  city             String
+  citySlug         String
+  district         String?
+  districtSlug     String?
+  county           String
+  countySlug       String
+  region           String
+  regionSlug       String
+  latitude         Float
+  longitude        Float
+  phone            String?
+  website          String?
+  googleRating     Float?
+  googleReviewCount Int?
+  openingHours     Json?
+  photos           Json?
+  reviews          Json?
+  types            String[]
+  lastSynced       DateTime @default(now())
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@index([citySlug])
+  @@index([regionSlug])
+  @@index([countySlug])
+  @@index([districtSlug])
+}
+
+model Location {
+  id         String @id @default(cuid())
+  name       String
+  slug       String @unique
+  type       String
+  parentSlug String?
+  gymCount   Int    @default(0)
+
+  @@index([type])
+  @@index([parentSlug])
+}
