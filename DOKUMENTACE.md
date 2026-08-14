@@ -12,8 +12,8 @@ Webová databáze posiloven a fitness center v České republice. SEO-optimalizo
 
 ## Statistiky
 
-- **4 187 posiloven** v databázi
-- **72 měst** pokryto
+- **2 668 posiloven** v databázi (z 4 187 importovaných, viz Klasifikace)
+- **72 měst** pokryto, **64 městských částí** s alespoň jednou posilovnou
 - **14 krajů**, **77 okresů**, **95 městských částí**
 
 ---
@@ -63,11 +63,13 @@ posilovny-cr/
 │   ├── prisma.ts                 # Prisma client
 │   ├── google-places.ts          # Google Places API wrapper
 │   ├── slugify.ts                # Slugifikace
-│   └── utils.ts                  # Pomocné funkce
+│   ├── classify.ts               # Pravidla "je to posilovna?"
+│   └── utils.ts                  # Pomocné funkce + SITE_URL
 ├── scripts/                      # CLI skripty
 │   ├── seed-locations.ts         # Seed lokací
 │   ├── import-gyms.ts            # Import posiloven
-│   └── refresh-gyms.ts           # Refresh dat
+│   ├── refresh-gyms.ts           # Refresh dat
+│   └── classify-gyms.ts          # Nastaví isGym podle lib/classify.ts
 ├── prisma/
 │   └── schema.prisma             # Databázové schema
 ├── data/
@@ -105,7 +107,9 @@ posilovny-cr/
 | openingHours | Json? | Otevírací doba |
 | photos | Json? | URL fotek (max 3) |
 | reviews | Json? | Recenze (max 5) |
-| types | String[] | Typy (gym, fitness_center) |
+| types | String[] | Google types (gym, spa, store…) |
+| isGym | Boolean | Prošlo klasifikací jako posilovna? Výpisy filtrují na `true` |
+| classifyReason | String? | Důvod klasifikace (např. `nazev-fitness`, `osobni-trener`) |
 | lastSynced | DateTime | Poslední synchronizace |
 | createdAt | DateTime | Vytvořeno |
 | updatedAt | DateTime | Upraveno |
@@ -176,6 +180,7 @@ npm run start            # Spustí produkční server
 npm run seed:locations   # Naplní tabulku lokací
 npm run import:gyms      # Importuje posilovny z Google API
 npm run refresh:gyms     # Aktualizuje data posiloven
+npm run classify:gyms    # Náhled klasifikace (--apply zapíše)
 ```
 
 ---
@@ -199,6 +204,51 @@ Konfigurace v `vercel.json`:
 
 ---
 
+## Klasifikace záznamů
+
+Import z Google Places je hrubý — dotaz „{město} fitness" vrátí i obchodní centra,
+supermarkety, masáže nebo jógová studia. Proto má `Gym` sloupec **`isGym`** a všechny
+výpisy filtrují na `isGym: true`.
+
+Pravidla jsou v `lib/classify.ts`, aplikuje je `scripts/classify-gyms.ts`.
+
+### Co je uvnitř a co venku
+
+| Zahrnuto | Vyloučeno |
+|----------|-----------|
+| Posilovny, fitness centra, fitka | Obchodní centra, supermarkety, Decathlon, Tesco |
+| Crossfit, workout, kulturistika | Jóga, pilates, tanec |
+| Sportovní haly, tělocvičny, sokolovny | Wellness a spa |
+| Bojová umění (box, MMA, judo, dojo) | Osobní trenéři bez provozovny |
+| Venkovní posilovny | Masáže, bazény, sauny, úřady, prodejny |
+
+### Výsledek
+
+```
+Celkem 4 187  ->  posilovny 2 668  |  vyřazeno 1 519
+```
+
+Rozpad podle důvodu je ve výstupu skriptu (sloupec `classifyReason`).
+
+### Pořadí pravidel
+
+Záleží na něm. Testy na **osobní trenéry a prodejny běží před** pravidlem pro
+„fitness v názvu" — jinak by „Fitness trenérka Karolína" nebo „Fitness Shop"
+prošly, protože fitness v názvu mají. Naopak „fitness v názvu" běží **před**
+testem na wellness, aby „Fitness Centrum Golem - Posilovna, Solárium" zůstalo.
+
+### Změna pravidel
+
+```bash
+npm run classify:gyms            # náhled, nic nezapisuje
+npm run classify:gyms -- --apply # zapíše isGym + přepočítá Location.gymCount
+```
+
+Nic se nemaže — vyřazené záznamy zůstávají v DB s `isGym = false`. Pravidlo jde
+kdykoliv upravit a spustit znovu **bez importu z Google API**.
+
+---
+
 ## SEO
 
 ### sitemap.xml
@@ -210,11 +260,11 @@ Generuje se dynamicky z databáze (`app/sitemap.ts`), revalidace 24 hodin.
 | Homepage | 1 | 1.0 |
 | Kraje | 14 | 0.9 |
 | Okresy + města | 144 | 0.8 |
-| Městské části | 69 | 0.7 |
-| Detaily posiloven | 4 187 | 0.6 |
-| **Celkem** | **4 415** | |
+| Městské části | 64 | 0.7 |
+| Detaily posiloven | 2 668 | 0.6 |
+| **Celkem** | **2 891** | |
 
-Lokace s `gymCount = 0` se do sitemapy nezařazují (aktuálně 31 lokací) — byly by to
+Lokace s `gymCount = 0` se do sitemapy nezařazují (aktuálně 36 lokací) — byly by to
 prázdné stránky bez obsahu.
 
 `lastmod` u detailů posiloven vychází z `Gym.updatedAt`, u listingů z posledního

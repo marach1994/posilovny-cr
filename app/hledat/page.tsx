@@ -37,12 +37,14 @@ export default async function SearchPage({ searchParams }: Props) {
       where: {
         name: { contains: query, mode: 'insensitive' },
         type: { in: ['city', 'region', 'county'] },
+        gymCount: { gt: 0 },
       },
       orderBy: { gymCount: 'desc' },
       take: 10,
     }),
     prisma.gym.findMany({
       where: {
+        isGym: true,
         OR: [
           { name: { contains: query, mode: 'insensitive' } },
           { city: { contains: query, mode: 'insensitive' } },

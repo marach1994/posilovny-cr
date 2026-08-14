@@ -9,7 +9,8 @@
     "lint": "next lint",
     "seed:locations": "npx tsx scripts/seed-locations.ts",
     "import:gyms": "npx tsx scripts/import-gyms.ts",
-    "refresh:gyms": "npx tsx scripts/refresh-gyms.ts"
+    "refresh:gyms": "npx tsx scripts/refresh-gyms.ts",
+    "classify:gyms": "npx tsx scripts/classify-gyms.ts"
   },
   "dependencies": {
     "@prisma/client": "^6.19.2",

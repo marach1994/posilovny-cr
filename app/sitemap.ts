@@ -20,6 +20,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       select: { slug: true, type: true },
     }),
     prisma.gym.findMany({
+      where: { isGym: true },
       select: { slug: true, updatedAt: true },
       orderBy: { updatedAt: 'desc' },
     }),

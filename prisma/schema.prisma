@@ -32,6 +32,11 @@ model Gym {
   photos           Json?
   reviews          Json?
   types            String[]
+  // Prošlo klasifikací jako posilovna/fitness? Viz scripts/classify-gyms.ts.
+  // Nastavuje se skriptem, ne importem - proto default true (nové importy
+  // se klasifikují až dodatečným během skriptu).
+  isGym            Boolean  @default(true)
+  classifyReason   String?
   lastSynced       DateTime @default(now())
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
@@ -40,6 +45,7 @@ model Gym {
   @@index([regionSlug])
   @@index([countySlug])
   @@index([districtSlug])
+  @@index([isGym])
 }
 
 model Location {

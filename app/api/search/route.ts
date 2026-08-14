@@ -13,6 +13,7 @@ export async function GET(request: NextRequest) {
     }),
     prisma.gym.findMany({
       where: {
+        isGym: true,
         OR: [
           { name: { contains: q, mode: 'insensitive' } },
           { city: { contains: q, mode: 'insensitive' } },

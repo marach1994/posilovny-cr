@@ -17,7 +17,7 @@ type Props = { params: Promise<{ slug: string }> }
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
   const gym = await prisma.gym.findUnique({ where: { slug } })
-  if (!gym) return {}
+  if (!gym || !gym.isGym) return {}
 
   const ratingStr = gym.googleRating ? `${gym.googleRating}★` : ''
   return {
@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export async function generateStaticParams() {
-  const gyms = await prisma.gym.findMany({ select: { slug: true } })
+  const gyms = await prisma.gym.findMany({ where: { isGym: true }, select: { slug: true } })
   return gyms.map(g => ({ slug: g.slug }))
 }
 
@@ -68,10 +68,11 @@ function getSchemaOrg(gym: {
 export default async function GymDetailPage({ params }: Props) {
   const { slug } = await params
   const gym = await prisma.gym.findUnique({ where: { slug } })
-  if (!gym) notFound()
+  // Vyřazené záznamy (wellness, obchodní centra, jóga...) nemají mít detail
+  if (!gym || !gym.isGym) notFound()
 
   const relatedGyms = await prisma.gym.findMany({
-    where: { citySlug: gym.citySlug, slug: { not: gym.slug } },
+    where: { citySlug: gym.citySlug, slug: { not: gym.slug }, isGym: true },
     orderBy: { googleRating: 'desc' },
     take: 5,
   })

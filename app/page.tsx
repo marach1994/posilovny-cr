@@ -14,12 +14,12 @@ const TOP_CITIES = ['praha', 'brno', 'ostrava', 'plzen', 'liberec']
 
 export default async function HomePage() {
   const [gymCount, regions, cities] = await Promise.all([
-    prisma.gym.count(),
+    prisma.gym.count({ where: { isGym: true } }),
     prisma.location.findMany({ where: { type: 'region' }, orderBy: { name: 'asc' } }),
     prisma.location.findMany({ where: { type: 'city', slug: { in: TOP_CITIES } } }),
   ])
 
-  const cityCount = await prisma.location.count({ where: { type: 'city' } })
+  const cityCount = await prisma.location.count({ where: { type: 'city', gymCount: { gt: 0 } } })
 
   return (
     <div className="mx-auto max-w-7xl px-4">

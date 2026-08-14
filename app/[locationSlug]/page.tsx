@@ -93,7 +93,7 @@ export default async function LocationPage({ params }: Props) {
 
   const filter = getGymFilter(location)
   const gyms = await prisma.gym.findMany({
-    where: filter,
+    where: { ...filter, isGym: true },
     orderBy: { googleRating: 'desc' },
   })
 
