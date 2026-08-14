@@ -23,6 +23,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: `${gym.name}${ratingStr ? ` - Hodnocení ${ratingStr}` : ''} | Otevírací doba | PosilovnyČR`,
     description: `${gym.name} - Fitness centrum na ${gym.address}. Otevírací doba, kontakt, fotky a recenze.${gym.googleRating ? ` ⭐ ${gym.googleRating} (${gym.googleReviewCount} hodnocení)` : ''}`,
+    alternates: { canonical: `/posilovna/${gym.slug}` },
   }
 }
 

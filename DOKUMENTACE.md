@@ -4,7 +4,8 @@
 
 Webová databáze posiloven a fitness center v České republice. SEO-optimalizovaný Next.js web s daty z Google Places API.
 
-- **URL:** https://posilovny-cr.vercel.app (nebo vlastní doména)
+- **URL:** https://www.fitguide.cz (produkční doména)
+- **Vercel URL:** https://posilovny-cr.vercel.app (stále dostupná, viz SEO)
 - **GitHub:** https://github.com/marach1994/posilovny-cr
 - **Databáze:** Neon PostgreSQL
 - **Hosting:** Vercel
@@ -140,7 +141,7 @@ posilovny-cr/
 
 ```env
 # Veřejná URL webu (sitemap, robots, metadataBase)
-NEXT_PUBLIC_SITE_URL="https://posilovny-cr.vercel.app"
+NEXT_PUBLIC_SITE_URL="https://www.fitguide.cz"
 
 # Databáze (Neon PostgreSQL)
 DATABASE_URL="postgresql://..."
@@ -233,8 +234,23 @@ Absolutní URL v sitemapě, robots.txt a `metadataBase` se berou z `SITE_URL`
 (`lib/utils.ts`) v tomto pořadí:
 
 1. `NEXT_PUBLIC_SITE_URL` (env)
-2. `VERCEL_PROJECT_PRODUCTION_URL` (automaticky na Vercelu)
-3. fallback `https://posilovny-cr.vercel.app`
+2. `VERCEL_PROJECT_PRODUCTION_URL` (automaticky na Vercelu = `www.fitguide.cz`)
+3. fallback `https://www.fitguide.cz`
+
+Na Vercelu není `NEXT_PUBLIC_SITE_URL` nastavená, takže se použije bod 2.
+
+### Canonical URL a přesměrování z vercel.app
+
+Produkční doména je **`www.fitguide.cz`**. `posilovny-cr.vercel.app` dříve
+servírovala identický obsah, což byla pro Google duplicita. Řešeno dvěma vrstvami:
+
+1. **308 redirect** v `next.config.js` — `posilovny-cr.vercel.app/:path*` →
+   `https://www.fitguide.cz/:path*`. Match je na přesný host, takže preview
+   deploye (`*-git-*.vercel.app`) fungují dál normálně.
+2. **Canonical tag** na všech indexovatelných stránkách (`alternates.canonical`),
+   absolutní URL se skládá z `metadataBase` = `SITE_URL`.
+
+Stránka `/hledat` canonical nemá — má `noindex`.
 
 ---
 

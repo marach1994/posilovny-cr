@@ -4,6 +4,11 @@ import { Stats } from '@/components/Stats'
 import { RegionGrid } from '@/components/RegionGrid'
 import Link from 'next/link'
 import { pluralizeGyms } from '@/lib/utils'
+import type { Metadata } from 'next'
+
+export const metadata: Metadata = {
+  alternates: { canonical: '/' },
+}
 
 const TOP_CITIES = ['praha', 'brno', 'ostrava', 'plzen', 'liberec']
 

@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation'
 import { Breadcrumbs } from '@/components/Breadcrumbs'
 import { GymList } from '@/components/GymList'
 import { Map } from '@/components/Map'
-import { pluralizeGyms } from '@/lib/utils'
+import { pluralizeGyms, locationUrl } from '@/lib/utils'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 
@@ -74,6 +74,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: `Posilovny ${location.name} - ${pluralizeGyms(location.gymCount)} | PosilovnyČR`,
     description: `Kompletní seznam posiloven v ${location.name}. Najděte fitness centra s hodnocením, otevírací dobou a kontakty.`,
+    alternates: { canonical: locationUrl(location.slug, location.type) },
   }
 }
 
