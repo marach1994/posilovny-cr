@@ -13,6 +13,9 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   const { q } = await searchParams
   return {
     title: q ? `Výsledky hledání: ${q} | PosilovnyČR` : 'Hledání | PosilovnyČR',
+    // Výsledky hledání jsou duplicitní obsah nad listingy - neindexovat,
+    // ale odkazy následovat (crawler musí stránku načíst, aby noindex viděl)
+    robots: { index: false, follow: true },
   }
 }
 

@@ -2,8 +2,10 @@ import type { Metadata } from 'next'
 import './globals.css'
 import Link from 'next/link'
 import { SearchBar } from '@/components/SearchBar'
+import { SITE_URL } from '@/lib/utils'
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: 'Posilovny ČR - Najděte fitness centrum ve vašem městě',
   description: 'Databáze 2,500+ posiloven a fitness center v Česku. Vyhledejte podle města, prohlédněte si hodnocení a otevírací dobu.',
 }

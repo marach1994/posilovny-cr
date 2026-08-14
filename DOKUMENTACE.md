@@ -39,7 +39,9 @@ posilovny-cr/
 │   ├── page.tsx                  # Homepage
 │   ├── [locationSlug]/page.tsx   # Listing (kraje, okresy, města, části)
 │   ├── posilovna/[slug]/page.tsx # Detail posilovny
-│   ├── hledat/page.tsx           # Vyhledávání
+│   ├── hledat/page.tsx           # Vyhledávání (noindex)
+│   ├── sitemap.ts                # sitemap.xml (ISR 24h)
+│   ├── robots.ts                 # robots.txt
 │   └── api/
 │       ├── search/route.ts       # Search API
 │       └── cron/refresh-gyms/    # Měsíční refresh
@@ -137,6 +139,9 @@ posilovny-cr/
 ## Environment Variables
 
 ```env
+# Veřejná URL webu (sitemap, robots, metadataBase)
+NEXT_PUBLIC_SITE_URL="https://posilovny-cr.vercel.app"
+
 # Databáze (Neon PostgreSQL)
 DATABASE_URL="postgresql://..."
 
@@ -190,6 +195,46 @@ Konfigurace v `vercel.json`:
   }]
 }
 ```
+
+---
+
+## SEO
+
+### sitemap.xml
+
+Generuje se dynamicky z databáze (`app/sitemap.ts`), revalidace 24 hodin.
+
+| Obsah | Počet | Priorita |
+|-------|-------|----------|
+| Homepage | 1 | 1.0 |
+| Kraje | 14 | 0.9 |
+| Okresy + města | 144 | 0.8 |
+| Městské části | 69 | 0.7 |
+| Detaily posiloven | 4 187 | 0.6 |
+| **Celkem** | **4 415** | |
+
+Lokace s `gymCount = 0` se do sitemapy nezařazují (aktuálně 31 lokací) — byly by to
+prázdné stránky bez obsahu.
+
+`lastmod` u detailů posiloven vychází z `Gym.updatedAt`, u listingů z posledního
+refreshe dat (max `updatedAt` napříč posilovnami).
+
+### robots.txt
+
+Generuje se z `app/robots.ts`. Povoluje vše kromě `/api/`, odkazuje na sitemapu.
+
+Stránka `/hledat` **není** blokovaná v robots.txt, ale má `noindex, follow`
+v meta tagu — crawler ji musí načíst, aby noindex viděl. Blokace v robots.txt
+by ho k tomu nepustila a URL by se mohla objevit v indexu bez obsahu.
+
+### Konfigurace URL
+
+Absolutní URL v sitemapě, robots.txt a `metadataBase` se berou z `SITE_URL`
+(`lib/utils.ts`) v tomto pořadí:
+
+1. `NEXT_PUBLIC_SITE_URL` (env)
+2. `VERCEL_PROJECT_PRODUCTION_URL` (automaticky na Vercelu)
+3. fallback `https://posilovny-cr.vercel.app`
 
 ---
 

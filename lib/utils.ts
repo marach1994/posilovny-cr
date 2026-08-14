@@ -1,3 +1,15 @@
+export const SITE_URL = (
+  process.env.NEXT_PUBLIC_SITE_URL ||
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL && `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`) ||
+  'https://posilovny-cr.vercel.app'
+).replace(/\/$/, '')
+
+/** URL listing stránky. Okresní slugy už prefix "okres-" obsahují. */
+export function locationUrl(slug: string, type: string): string {
+  const prefix = type === 'county' && !slug.startsWith('okres-') ? 'okres-' : ''
+  return `/posilovny-${prefix}${slug}`
+}
+
 export function formatRating(rating: number | null | undefined): string {
   if (!rating) return ''
   return rating.toFixed(1)
