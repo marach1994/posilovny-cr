@@ -53,7 +53,6 @@ posilovny-cr/
 │   ├── Map.tsx
 │   ├── Rating.tsx
 │   ├── OpeningHours.tsx
-│   ├── PhotoGallery.tsx
 │   ├── Reviews.tsx
 │   ├── Breadcrumbs.tsx
 │   ├── Hero.tsx
@@ -105,7 +104,6 @@ posilovny-cr/
 | googleRating | Float? | Hodnocení (1-5) |
 | googleReviewCount | Int? | Počet recenzí |
 | openingHours | Json? | Otevírací doba |
-| photos | Json? | URL fotek (max 3) |
 | reviews | Json? | Recenze (max 5) |
 | types | String[] | Google types (gym, spa, store…) |
 | isGym | Boolean | Prošlo klasifikací jako posilovna? Výpisy filtrují na `true` |
@@ -339,8 +337,13 @@ System fonts (-apple-system, BlinkMacSystemFont, Segoe UI, Roboto)
 
 ### Použitá API
 
-1. **Places API** - Text Search + Place Details
+1. **Places API** - Text Search + Place Details (jen import/refresh, ne za běhu webu)
 2. **Maps JavaScript API** - Zobrazení map
+
+**Fotky se nepoužívají.** Google Place Photo se účtuje za každé načtení obrázku
+a URL fotky musí obsahovat API klíč, takže by se klíč servíroval návštěvníkům
+v HTML. Sloupec `photos` byl proto zahozen a `getPhotoUrl()` odstraněn -
+web je čistá databáze bez obrázků.
 
 ### Náklady (odhad)
 

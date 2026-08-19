@@ -1,5 +1,5 @@
 import { prisma } from '@/lib/prisma'
-import { getPlaceDetails, getPhotoUrl } from '@/lib/google-places'
+import { getPlaceDetails } from '@/lib/google-places'
 import { NextRequest } from 'next/server'
 
 export async function GET(request: NextRequest) {
@@ -22,10 +22,6 @@ export async function GET(request: NextRequest) {
     try {
       const details = await getPlaceDetails(gym.googlePlaceId)
 
-      const photos = details.photos
-        ? details.photos.slice(0, 3).map(p => getPhotoUrl(p.photo_reference))
-        : undefined
-
       const reviews = details.reviews
         ? details.reviews.slice(0, 5).map(r => ({
             author_name: r.author_name,
@@ -43,7 +39,6 @@ export async function GET(request: NextRequest) {
           phone: details.formatted_phone_number ?? null,
           website: details.website ?? null,
           openingHours: details.opening_hours ?? undefined,
-          photos: photos ?? undefined,
           reviews: reviews ?? undefined,
           lastSynced: new Date(),
         },

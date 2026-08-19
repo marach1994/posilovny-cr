@@ -23,7 +23,6 @@ interface PlaceDetails {
     text: string
     time: number
   }>
-  photos?: Array<{ photo_reference: string }>
   opening_hours?: {
     weekday_text?: string[]
     periods?: Array<{
@@ -76,7 +75,7 @@ export async function searchPlaces(query: string, type: string): Promise<PlaceSe
 export async function getPlaceDetails(placeId: string): Promise<PlaceDetails> {
   const fields = [
     'place_id', 'name', 'formatted_address', 'formatted_phone_number',
-    'website', 'rating', 'user_ratings_total', 'reviews', 'photos',
+    'website', 'rating', 'user_ratings_total', 'reviews',
     'opening_hours', 'geometry', 'types'
   ].join(',')
 
@@ -91,6 +90,3 @@ export async function getPlaceDetails(placeId: string): Promise<PlaceDetails> {
   return data.result
 }
 
-export function getPhotoUrl(photoReference: string, maxWidth = 800): string {
-  return `https://maps.googleapis.com/maps/api/place/photo?maxwidth=${maxWidth}&photo_reference=${photoReference}&key=${API_KEY}`
-}

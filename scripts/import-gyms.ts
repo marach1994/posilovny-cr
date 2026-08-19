@@ -1,5 +1,5 @@
 import { PrismaClient } from '@prisma/client'
-import { searchPlaces, getPlaceDetails, getPhotoUrl } from '../lib/google-places'
+import { searchPlaces, getPlaceDetails } from '../lib/google-places'
 import { slugify } from '../lib/slugify'
 import locationsData from '../data/locations.json'
 import * as fs from 'fs'
@@ -58,10 +58,6 @@ async function importCity(city: typeof locationsData.cities[0]) {
 
         try {
           const details = await getPlaceDetails(place.place_id)
-
-          const photos = details.photos
-            ? details.photos.slice(0, 3).map(p => getPhotoUrl(p.photo_reference))
-            : []
 
           const reviews = details.reviews
             ? details.reviews.slice(0, 5).map(r => ({
@@ -124,7 +120,6 @@ async function importCity(city: typeof locationsData.cities[0]) {
               googleRating: details.rating ?? null,
               googleReviewCount: details.user_ratings_total ?? null,
               openingHours: details.opening_hours ?? undefined,
-              photos,
               reviews,
               types: details.types ?? [],
             },

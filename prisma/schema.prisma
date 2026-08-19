@@ -29,7 +29,6 @@ model Gym {
   googleRating     Float?
   googleReviewCount Int?
   openingHours     Json?
-  photos           Json?
   reviews          Json?
   types            String[]
   // Prošlo klasifikací jako posilovna/fitness? Viz scripts/classify-gyms.ts.

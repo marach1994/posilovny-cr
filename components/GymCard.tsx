@@ -1,5 +1,4 @@
 import Link from 'next/link'
-import Image from 'next/image'
 import { Rating } from './Rating'
 import { OpeningHours } from './OpeningHours'
 
@@ -11,22 +10,13 @@ type GymCardProps = {
   website?: string | null
   googleRating?: number | null
   googleReviewCount?: number | null
-  photos?: unknown
   openingHours?: unknown
 }
 
-export function GymCard({ slug, name, address, phone, website, googleRating, googleReviewCount, photos, openingHours }: GymCardProps) {
-  const photoArray = Array.isArray(photos) ? photos : []
-  const thumbnail = photoArray[0] as string | undefined
-
+export function GymCard({ slug, name, address, phone, website, googleRating, googleReviewCount, openingHours }: GymCardProps) {
   return (
     <div className="bg-bg-card border border-border rounded-xl overflow-hidden hover:border-neon-cyan/30 transition">
       <div className="flex flex-col sm:flex-row">
-        {thumbnail && (
-          <div className="sm:w-48 h-40 sm:h-auto relative shrink-0">
-            <Image src={thumbnail} alt={name} fill className="object-cover" sizes="192px" />
-          </div>
-        )}
         <div className="p-4 flex-1 min-w-0">
           <Link href={`/posilovna/${slug}`} className="text-lg font-bold text-text-primary hover:text-neon-cyan no-underline">
             {name}

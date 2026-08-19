@@ -1,5 +1,5 @@
 import { PrismaClient } from '@prisma/client'
-import { getPlaceDetails, getPhotoUrl } from '../lib/google-places'
+import { getPlaceDetails } from '../lib/google-places'
 import * as fs from 'fs'
 import * as path from 'path'
 
@@ -24,10 +24,6 @@ async function main() {
     try {
       const details = await getPlaceDetails(gym.googlePlaceId)
 
-      const photos = details.photos
-        ? details.photos.slice(0, 3).map(p => getPhotoUrl(p.photo_reference))
-        : undefined
-
       const reviews = details.reviews
         ? details.reviews.slice(0, 5).map(r => ({
             author_name: r.author_name,
@@ -45,7 +41,6 @@ async function main() {
           phone: details.formatted_phone_number ?? null,
           website: details.website ?? null,
           openingHours: details.opening_hours ?? undefined,
-          photos: photos ?? undefined,
           reviews: reviews ?? undefined,
           lastSynced: new Date(),
         },

@@ -8,7 +8,6 @@ type Gym = {
   website?: string | null
   googleRating?: number | null
   googleReviewCount?: number | null
-  photos?: unknown
   openingHours?: unknown
 }
 

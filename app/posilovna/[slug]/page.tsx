@@ -3,7 +3,6 @@ import { notFound } from 'next/navigation'
 import { Breadcrumbs } from '@/components/Breadcrumbs'
 import { Rating } from '@/components/Rating'
 import { OpeningHours } from '@/components/OpeningHours'
-import { PhotoGallery } from '@/components/PhotoGallery'
 import { Reviews } from '@/components/Reviews'
 import { Map } from '@/components/Map'
 import { GymCard } from '@/components/GymCard'
@@ -22,7 +21,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const ratingStr = gym.googleRating ? `${gym.googleRating}★` : ''
   return {
     title: `${gym.name}${ratingStr ? ` - Hodnocení ${ratingStr}` : ''} | Otevírací doba | PosilovnyČR`,
-    description: `${gym.name} - Fitness centrum na ${gym.address}. Otevírací doba, kontakt, fotky a recenze.${gym.googleRating ? ` ⭐ ${gym.googleRating} (${gym.googleReviewCount} hodnocení)` : ''}`,
+    description: `${gym.name} - Fitness centrum na ${gym.address}. Otevírací doba, kontakt a recenze.${gym.googleRating ? ` ⭐ ${gym.googleRating} (${gym.googleReviewCount} hodnocení)` : ''}`,
     alternates: { canonical: `/posilovna/${gym.slug}` },
   }
 }
@@ -99,8 +98,6 @@ export default async function GymDetailPage({ params }: Props) {
         <Rating rating={gym.googleRating} reviewCount={gym.googleReviewCount} />
         <p className="text-text-muted mt-2">{gym.address}</p>
       </div>
-
-      <PhotoGallery photos={gym.photos} />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mt-8">
         <div className="lg:col-span-2 space-y-8">
